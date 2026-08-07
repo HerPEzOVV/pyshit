@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.I.N.G. Radio Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .player-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            letter-spacing: 10px;
+            background: linear-gradient(45deg, #ffd700, #ff6b35, #e94560);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .logo .tagline {
+            font-size: 0.9rem;
+            color: #aaa;
+            letter-spacing: 2px;
+        }
+
+        .logo .full-name {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .visualizer {
+            width: 100%;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .visualizer-bars {
+            display: flex;
+            gap: 3px;
+            height: 60px;
+            align-items: flex-end;
+        }
+
+        .bar {
+            width: 8px;
+            background: linear-gradient(to top, #e94560, #ffd700);
+            border-radius: 4px;
+            transition: height 0.1s ease;
+        }
+
+        .station-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .station-name {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .location-info {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .status {
+            font-size: 0.85rem;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .status.playing {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+        }
+
+        .status.stopped {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .play-btn {
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+            background: linear-gradient(45deg, #e94560, #ff6b35);
+        }
+
+        .play-btn:hover {
+            background: linear-gradient(45deg, #ff6b35, #e94560);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .volume-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffd700;
+            cursor: pointer;
+        }
+
+        .stations {
+            margin-top: 30px;
+        }
+
+        .stations h3 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .station-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .station-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .station-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .station-item.active {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+        }
+
+        .station-item .name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .station-item .location {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .location-selector {
+            margin-bottom: 20px;
+        }
+
+        .location-selector select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .location-selector select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .live-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #f44336;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <div class="logo">
+            <h1>K.I.N.G.</h1>
+            <div class="tagline">Global Radio Network</div>
+            <div class="full-name">Keep It Natural & Global</div>
+        </div>
+
+        <div class="visualizer">
+            <div class="visualizer-bars" id="visualizerBars"></div>
+        </div>
+
+        <div class="station-info">
+            <div class="station-name" id="stationName">Выберите станцию</div>
+            <div class="location-info" id="locationInfo">
+                <span class="live-indicator"></span>
+                <span id="locationText">Ожидание выбора локации</span>
+            </div>
+            <div class="status stopped" id="playerStatus">Остановлено</div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="previousStation()">⏮</button>
+            <button class="control-btn play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+            <button class="control-btn" onclick="nextStation()">⏭</button>
+        </div>
+
+        <div class="volume-control">
+            <span>🔈</span>
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="75" onchange="setVolume(this.value)">
+            <span>🔊</span>
+        </div>
+
+        <div class="location-selector">
+            <select id="locationSelect" onchange="changeLocation()">
+                <option value="all">🌍 Все регионы</option>
+                <option value="europe">🇪🇺 Европа</option>
+                <option value="asia">🌏 Азия</option>
+                <option value="americas">🌎 Америка</option>
+                <option value="africa">🌍 Африка</option>
+                <option value="oceania">🌏 Океания</option>
+            </select>
+        </div>
+
+        <div class="stations">
+            <h3>📻 Радиостанции</h3>
+            <div class="station-list" id="stationList"></div>
+        </div>
+
+        <audio id="audioPlayer" preload="none"></audio>
+    </div>
+
+    <script>
+        // K.I.N.G. - Keep It Natural & Global
+        // Глобальная сеть радиостанций по локациям
+
+        const stations = [
+            {
+                name: "Euro Beats FM",
+                location: "europe",
+                locationName: "Европа",
+                url: "https://stream.zeno.fm/vf2c7874937",
+                genre: "Pop/Dance"
+            },
+            {
+                name: "Tokyo Wave",
+                location: "asia",
+                locationName: "Азия",
+                url: "https://stream.zeno.fm/8q4r7874937",
+                genre: "J-Pop/Electronic"
+            },
+            {
+                name: "NYC Vibes",
+                location: "americas",
+                locationName: "Северная Америка",
+                url: "https://stream.zeno.fm/m5k27874937",
+                genre: "Hip-Hop/R&B"
+            },
+            {
+                name: "Latin Rhythm",
+                location: "americas",
+                locationName: "Южная Америка",
+                url: "https://stream.zeno.fm/p9w37874937",
+                genre: "Reggaeton/Latin"
+            },
+            {
+                name: "Afro Beats Radio",
+                location: "africa",
+                locationName: "Африка",
+                url: "https://stream.zeno.fm/t7h47874937",
+                genre: "Afrobeat"
+            },
+            {
+                name: "London Classic",
+                location: "europe",
+                locationName: "Европа",
+                url: "https://stream.zeno.fm/r2n57874937",
+                genre: "Classic Rock"
+            },
+            {
+                name: "Sydney Chill",
+                location: "oceania",
+                locationName: "Океания",
+                url: "https://stream.zeno.fm/k8m67874937",
+                genre: "Chill/Ambient"
+            },
+            {
+                name: "Seoul K-Wave",
+                location: "asia",
+                locationName: "Азия",
+                url: "https://stream.zeno.fm/j3p77874937",
+                genre: "K-Pop"
+            }
+        ];
+
+        let currentStationIndex = 0;
+        let isPlaying = false;
+        let filteredStations = [...stations];
+        let visualizerInterval;
+
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const stationNameEl = document.getElementById('stationName');
+        const locationTextEl = document.getElementById('locationText');
+        const playerStatusEl = document.getElementById('playerStatus');
+        const stationListEl = document.getElementById('stationList');
+        const locationSelect = document.getElementById('locationSelect');
+
+        // Инициализация визуалайзера
+        function initVisualizer() {
+            const barsContainer = document.getElementById('visualizerBars');
+            barsContainer.innerHTML = '';
+            for (let i = 0; i < 20; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = '5px';
+                barsContainer.appendChild(bar);
+            }
+        }
+
+        // Анимация визуалайзера
+        function animateVisualizer() {
+            const bars = document.querySelectorAll('.bar');
+            if (isPlaying) {
+                visualizerInterval = setInterval(() => {
+                    bars.forEach(bar => {
+                        const height = Math.random() * 50 + 10;
+                        bar.style.height = `${height}px`;
+                    });
+                }, 100);
+            } else {
+                clearInterval(visualizerInterval);
+                bars.forEach(bar => {
+                    bar.style.height = '5px';
+                });
+            }
+        }
+
+        // Рендеринг списка станций
+        function renderStations() {
+            stationListEl.innerHTML = '';
+            filteredStations.forEach((station, index) => {
+                const item = document.createElement('div');
+                item.className = `station-item ${index === currentStationIndex ? 'active' : ''}`;
+                item.onclick = () => loadStation(index);
+                item.innerHTML = `
+                    <div class="name">${station.name}</div>
+                    <div class="location">📍 ${station.locationName} • ${station.genre}</div>
+                `;
+                stationListEl.appendChild(item);
+            });
+        }
+
+        // Фильтрация по локации
+        function changeLocation() {
+            const selectedLocation = locationSelect.value;
+            if (selectedLocation === 'all') {
+                filteredStations = [...stations];
+            } else {
+                filteredStations = stations.filter(s => s.location === selectedLocation);
+            }
+            currentStationIndex = 0;
+            renderStations();
+            if (filteredStations.length > 0) {
+                loadStation(0);
+            }
+        }
+
+        // Загрузка станции
+        function loadStation(index) {
+            if (index < 0 || index >= filteredStations.length) return;
+            
+            currentStationIndex = index;
+            const station = filteredStations[index];
+            
+            audioPlayer.src = station.url;
+            stationNameEl.textContent = station.name;
+            locationTextEl.textContent = `📍 ${station.locationName} • ${station.genre}`;
+            
+            renderStations();
+            
+            if (isPlaying) {
+                playStream();
+            }
+        }
+
+        // Переключение play/pause
+        function togglePlay() {
+            if (isPlaying) {
+                stopStream();
+            } else {
+                playStream();
+            }
+        }
+
+        // Воспроизведение потока
+        function playStream() {
+            if (filteredStations.length === 0) return;
+            
+            audioPlayer.play().then(() => {
+                isPlaying = true;
+                playBtn.textContent = '⏸';
+                playerStatusEl.textContent = 'В эфире';
+                playerStatusEl.className = 'status playing';
+                animateVisualizer();
+            }).catch(error => {
+                console.error('Ошибка воспроизведения:', error);
+                playerStatusEl.textContent = 'Ошибка подключения';
+                playerStatusEl.className = 'status stopped';
+            });
+        }
+
+        // Остановка потока
+        function stopStream() {
+            audioPlayer.pause();
+            audioPlayer.src = '';
+            isPlaying = false;
+            playBtn.textContent = '▶';
+            playerStatusEl.textContent = 'Остановлено';
+            playerStatusEl.className = 'status stopped';
+            clearInterval(visualizerInterval);
+            const bars = document.querySelectorAll('.bar');
+            bars.forEach(bar => {
+                bar.style.height = '5px';
+            });
+        }
+
+        // Предыдущая станция
+        function previousStation() {
+            let newIndex = currentStationIndex - 1;
+            if (newIndex < 0) {
+                newIndex = filteredStations.length - 1;
+            }
+            loadStation(newIndex);
+            if (isPlaying) {
+                playStream();
+            }
+        }
+
+        // Следующая станция
+        function nextStation() {
+            let newIndex = currentStationIndex + 1;
+            if (newIndex >= filteredStations.length) {
+                newIndex = 0;
+            }
+            loadStation(newIndex);
+            if (isPlaying) {
+                playStream();
+            }
+        }
+
+        // Установка громкости
+        function setVolume(value) {
+            audioPlayer.volume = value / 100;
+        }
+
+        // Обработчики событий аудио
+        audioPlayer.addEventListener('error', (e) => {
+            console.error('Ошибка аудио:', e);
+            playerStatusEl.textContent = 'Поток недоступен';
+            playerStatusEl.className = 'status stopped';
+        });
+
+        audioPlayer.addEventListener('waiting', () => {
+            playerStatusEl.textContent = 'Буферизация...';
+        });
+
+        audioPlayer.addEventListener('playing', () => {
+            playerStatusEl.textContent = 'В эфире';
+            playerStatusEl.className = 'status playing';
+        });
+
+        // Инициализация
+        initVisualizer();
+        renderStations();
+        if (filteredStations.length > 0) {
+            loadStation(0);
+        }
+
+        // Геолокация пользователя (опционально)
+        if ('geolocation' in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    console.log('Геолокация доступна:', position.coords.latitude, position.coords.longitude);
+                    // Можно добавить автоматический выбор региона на основе координат
+                },
+                (error) => {
+                    console.log('Геолокация недоступна:', error.message);
+                }
+            );
+        }
+    </script>
+</body>
+</html>
